@@ -4,6 +4,7 @@ library(bslib)
 
 # 修改package ##################################################################
 library(ggplot2)
+library(Keng)
 # 修改结束 #####################################################################
 
 # Define UI --------------------------------------------------------------------
@@ -25,7 +26,7 @@ ui <- page_sidebar(
       value = 3,
       min = 1
     ),
-    helpText("df1仅用于F分布。"),
+    helpText("df1用于F分布与学生化极差分布。对于学生化极差分布，组数=df1+1。"),
     numericInput(
       inputId = "df2",
       label = "df2",
@@ -60,7 +61,8 @@ layout_column_wrap(width = 1/3,
                    card(full_screen = TRUE, card_header("正态分布"), card_body(plotOutput(outputId = "norm_plot"))),
                    card(full_screen = TRUE, card_header("卡方分布"), card_body(plotOutput(outputId = "chi_plot"))),
                    card(full_screen = TRUE, card_header("t分布"), card_body(plotOutput(outputId = "t_plot"))),
-                   card(full_screen = TRUE, card_header("F分布"), card_body(plotOutput(outputId = "f_plot"))))
+                   card(full_screen = TRUE, card_header("F分布"), card_body(plotOutput(outputId = "f_plot"))),
+                   card(full_screen = TRUE, card_header("学生化极差分布"), card_body(plotOutput(outputId = "tukey_plot"))))
 # 修改结束 #####################################################################
 ) # ui结束
 
@@ -100,6 +102,14 @@ server <- function(input, output) {
       labs(x= "F", y = "Density") +
       theme_bw(base_size = 16) +
       coord_cartesian(xlim = c(-4, qf(0.0001, input$df1, input$df2, lower.tail = FALSE)))
+  })
+  
+  output$tukey_plot <- renderPlot({
+    dat <- data.frame(x = seq(0.001, qtukey(0.9999, input$df1+1, input$df2), 0.001))
+    ggplot(dat, aes(x)) +
+      geom_function(fun = dtukey, args = list(nmeans = input$df1+1, df = input$df2), color = input$color) +
+      labs(x= "Q", y = "Density") +
+      theme_bw(base_size = 16)
   })
 # 修改结束 #####################################################################
 }
